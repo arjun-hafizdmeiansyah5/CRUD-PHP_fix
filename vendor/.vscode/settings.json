@@ -1,0 +1,7 @@
+{
+    "intelephense.files.exclude": [
+        "**/vendor/**",
+        "**/ckfinder/**",
+        "**/ckfinder_php_3.7.1/**"
+    ]
+}
