@@ -11,7 +11,7 @@ if (!isset($_SESSION['login'])) {
     exit;
 }
 
-if ($_SESSION['level'] !== 'admin' && $_SESSION['level'] !== 'operator_mahasiswa') {
+if ($_SESSION['level'] !== '1' && $_SESSION['level'] !== '2') {
     echo "<script>
         alert('Anda tidak punya hak akses');
         document.location.href = 'mahasiswa.php';

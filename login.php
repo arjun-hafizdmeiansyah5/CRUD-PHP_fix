@@ -1,105 +1,153 @@
 <?php
-// login.php
+
 session_start();
+//password sementara
+//echo password_hash("admin", PASSWORD_DEFAULT); die(); 
 
 include 'config/app.php';
 
+// Cek apakah tombol login ditekan
 if (isset($_POST['login'])) {
-    
-$username = mysqli_real_escape_string($db, $_POST['username']);
-$password = $_POST['password']; // Langsung ambil murni dari input form
-    // Check apakah username ada di database
-    $result = mysqli_query($db, "SELECT * FROM akun WHERE username = '$username'");
+    $username = mysqli_real_escape_string($db, $_POST['username']);
+    $password = mysqli_real_escape_string($db, $_POST['password']);
 
-    // Pastikan data ditemukan terlebih dahulu!
-    if (mysqli_num_rows($result) === 1) {
-        // Gw ganti jadi $row biar sinkron sama kodingan lu ke bawah
-        $row = mysqli_fetch_assoc($result);
+    // secret key
+    $secret_key = "6Ld4O1wtAAAAAETrshMzfBbEicZ0Lsqp1f9iLsKk";
 
-        // Pengecekan password murni pake variabel $row yang udah aman
-        // Di dalam file login.php lu, cari dan sesuaikan bagian ini:
-        if (password_verify($password, $row['password'])) {
-            // 1. Set semua session data user yang login
-            $_SESSION['login']    = true;
-            $_SESSION['id_akun']  = $row['id_akun'];
-            $_SESSION['nama']     = $row['nama'];
-            $_SESSION['username'] = $row['username'];
-            $_SESSION['email']    = $row['email'];
-            $_SESSION['level']    = $row['level']; // Mengambil level asli dari DB
+    $verifikasi = file_get_contents('https://www.google.com/recaptcha/api/siteverify?secret=' . $secret_key . '&response=' . $_POST['g-recaptcha-response']);
+    $response = json_decode($verifikasi);
 
-            // 2. LOGIKA REDIRECT PINTAR SESUAI ROLE MASING-MASING:
-            if ($_SESSION['level'] == 'operator_mahasiswa') {
-                // Operator Mahasiswa otomatis langsung ke halaman mahasiswa
-                header("Location: mahasiswa.php");
-            } else if ($_SESSION['level'] == 'operator_barang') {
-                // Operator Barang otomatis langsung ke halaman barang (index)
-                header("Location: index.php");
-            } else if ($_SESSION['level'] == 'admin') {
-                // Admin bebas, kita default-kan masuk ke halaman barang (index) dulu
-                header("Location: index.php");
-            } else {
-                // Jika ada level lain yang gak dikenal, tendang ke login lagi biar gak ngebug
-                header("Location: login.php");
-            }
-            exit;
-        }
-    }
-    
-    // Kalau username gak ada ATAU password salah, set error jadi true
-    $error = true;
-}
-?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - CRUD PHP</title>
-    <meta name="description" content="">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" />
-    <link rel="stylesheet" href="assets/css/signin.css">
-</head>
-<body>
-
-<main class="form-signin w-100 m-auto text-center">
-    <form action="" method="POST">
-        <img class="mb-4" src="assets/img/logoB.svg" alt="Logo" width="72" height="57">
+    // ⚡ FIX 1: Cek dulu apakah Google memvalidasi reCAPTCHA dengan sukses
+    if ($response->success) {
         
-        <h1 class="h3 mb-3 fw-bold text-dark">Admin Login</h1>
+        // Cek username ke database jika reCAPTCHA sukses
+        $result = mysqli_query($db, "SELECT * FROM akun WHERE username = '$username'");
 
+        // Jika ada user
+        if (mysqli_num_rows($result) == 1) {
+            // Check passwordnya
+            $hasil = mysqli_fetch_assoc($result);
+
+            // Set session jika password benar
+            if (password_verify($password, $hasil['password'])) {
+                $_SESSION['login']      = true;
+                $_SESSION['id_akun']    = $hasil['id_akun'];
+                $_SESSION['nama']       = $hasil['nama'];
+                $_SESSION['username']   = $hasil['username'];
+                $_SESSION['email']      = $hasil['email'];
+                $_SESSION['level']      = $hasil['level'];
+
+                // Jika sudah benar arahkan ke index.php
+                header("Location: index.php");
+                exit;
+            }
+        }
+        // Jika username gak ada ATAU password salah
+        $error = true;
+
+    } else {
+        // ⚡ FIX 2: Jika reCAPTCHA gagal/tidak dicentang saat form disubmit
+        $errorRecaptcha = true;
+    }
+}
+
+?>
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Login · CRUD PHP</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+
+    <!-- CSS Inline Sakti biar Layout Auto ke Tengah & Gak Kejepit di Kiri -->
+    <style>
+      html, body {
+        height: 100%;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        padding-top: 40px;
+        padding-bottom: 40px;
+        background-color: #f5f5f5;
+      }
+      .form-signin {
+        width: 100%;
+        max-width: 330px;
+        padding: 15px;
+        margin: auto;
+      }
+      .form-signin .form-floating:focus-within {
+        z-index: 2;
+      }
+      .form-signin input[type="text"] {
+        margin-bottom: -1px;
+        border-bottom-right-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+      .form-signin input[type="password"] {
+        margin-bottom: 15px;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+      }
+    </style>
+  </head>
+  <body class="text-center">
+    
+    <main class="form-signin">
+      <!-- ACTION DIKOSONGKAN agar memproses ke file ini sendiri, bebas dari eror 404 -->
+      <form action="" method="POST">
+        
+        <!-- Logo Bootstrap -->
+        <img class="mb-4" src="https://getbootstrap.com/docs/5.0/assets/brand/bootstrap-logo.svg" alt="" width="72" height="57">
+        <h1 class="h3 mb-3 fw-normal">Admin Login</h1>
+
+        <!-- Notifikasi jika username/password salah -->
         <?php if (isset($error)) : ?>
-            <div class="alert alert-danger text-start py-2" role="alert">
-                <i class="fa-solid fa-circle-exclamation me-2"></i> Username/Password salah!
+            <div class="alert alert-danger py-2">
+                <small><b>Username atau Password salah!</b></small>
             </div>
         <?php endif; ?>
 
+        <!-- ⚡ FIX 3: Notifikasi jika reCAPTCHA belum dicentang -->
+        <?php if (isset($errorRecaptcha)) : ?>
+            <div class="alert alert-warning py-2">
+                <small><b>Silakan centang reCAPTCHA terlebih dahulu!</b></small>
+            </div>
+        <?php endif; ?>
+
+        <!-- Input Username -->
         <div class="form-floating">
-            <input type="text" class="form-control" id="username" name="username" placeholder="Username" required autocomplete="off">
-            <label for="username"><i class="fa-solid fa-user text-muted me-2"></i>Username</label>
+          <input type="text" name="username" class="form-control" id="floatingInput" placeholder="Username" required autocomplete="off">
+          <label for="floatingInput">Username</label>
         </div>
         
+        <!-- Input Password -->
         <div class="form-floating">
-<!-- Matikan autofill dengan menambahkan autocomplete="new-password" dan hapus tulisan value jika ada -->
-            <input type="password" name="password" class="form-control" id="password" placeholder="Password" autocomplete="new-password" required>
-            <label for="password"><i class="fa-solid fa-lock text-muted me-2"></i>Password</label>
+          <input type="password" name="password" class="form-control" id="floatingPassword" placeholder="Password" required>
+          <label for="floatingPassword">Password</label>
         </div>
 
-        <div class="form-check text-start mb-3">
-            <input class="form-check-input" type="checkbox" value="" id="rememberMe">
-            <label class="form-check-label" for="rememberMe">Remember me</label>
+        <!-- Google reCAPTCHA Box -->
+        <div class="mb-3">
+            <div class="g-recaptcha" data-sitekey="6Ld4O1wtAAAAACTLhG7RLV-XTye8aK0SaMecEEVd"></div>
         </div>
 
-        <button class="w-100 btn btn-lg btn-primary fw-medium" type="submit" name="login">
-            <i class="fa-solid fa-right-to-bracket"></i> Login
-        </button>
+        <!-- Tombol Login -->
+        <button class="w-100 btn btn-lg btn-primary" type="submit" name="login">Login</button>
+        <p class="mt-5 mb-3 text-muted">&copy; 2017–2026</p>
+      </form>
+    </main>
 
-        <p class="mt-4 mb-3 text-muted text-center">&copy; 2026 CRUD PHP</p>
-    </form>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/js/all.min.js"></script>
-</body>
+    <!-- ⚡ SCRIPT PENILAIAN & RECAPTCHA -->
+    <script src="assets-template/plugins/jquery/jquery.min.js"></script>
+    <script src="assets-template/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- API Script Google reCAPTCHA biar widget centang robotnya muncul -->
+    <script src="https://www.google.com/recaptcha/api.js"></script>
+  </body>
 </html>

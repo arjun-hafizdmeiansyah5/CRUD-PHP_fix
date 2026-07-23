@@ -74,9 +74,9 @@ if (isset($_POST['ubah'])) {
                             <label for="level" class="form-label">Level Akses</label>
                             <select class="form-select" id="level" name="level" required>
                                 <option value="">Pilih Level</option>
-                                <option value="admin" <?= $akun['level'] == 'admin' ? 'selected' : ''; ?>>Admin</option>
-                                <option value="operator_barang" <?= $akun['level'] == 'operator_barang' ? 'selected' : ''; ?>>Operator Barang</option>
-                                <option value="operator_mahasiswa" <?= $akun['level'] == 'operator_mahasiswa' ? 'selected' : ''; ?>>Operator Mahasiswa</option>
+                                <option value="admin" <?= $akun['level'] == '1' ? 'selected' : ''; ?>>Admin</option>
+                                <option value="operator_barang" <?= $akun['level'] == '2' ? 'selected' : ''; ?>>Operator Barang</option>
+                                <option value="operator_mahasiswa" <?= $akun['level'] == '3' ? 'selected' : ''; ?>>Operator Mahasiswa</option>
                             </select>
                         </div>
                     </div>

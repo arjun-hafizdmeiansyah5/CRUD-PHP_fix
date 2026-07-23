@@ -1,70 +1,162 @@
- <footer class="main-footer">
-    <strong>Copyright &copy; 2014-2021 <a href="https://adminlte.io">AdminLTE.io</a>.</strong>
-    All rights reserved.
-    <div class="float-right d-none d-sm-inline-block">
-      <b>Version</b> 3.2.0-rc
-    </div>
-  </footer>
+</div>
+    <!-- /.content-wrapper -->
 
-  <!-- Control Sidebar -->
-  <aside class="control-sidebar control-sidebar-dark">
-    <!-- Control sidebar content goes here -->
-  </aside>
-  <!-- /.control-sidebar -->
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+
+        <strong>
+            Copyright &copy; 2026
+            <a href="#">
+                CRUD PHP
+            </a>.
+        </strong>
+
+        All rights reserved.
+
+        <div class="float-right d-none d-sm-inline-block">
+
+            <b>CRUD PHP</b>
+
+        </div>
+
+    </footer>
+
+
 </div>
 <!-- ./wrapper -->
 
-<!-- jQuery -->
-<script src="assets-template/plugins/jquery/jquery.min.js"></script>
-<!-- jQuery UI 1.11.4 -->
+
+<!-- jQuery UI -->
 <script src="assets-template/plugins/jquery-ui/jquery-ui.min.js"></script>
-<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+
 <script>
-  $.widget.bridge('uibutton', $.ui.button)
+    $.widget.bridge('uibutton', $.ui.button);
 </script>
+
+
 <!-- Bootstrap 4 -->
 <script src="assets-template/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-<!-- ChartJS -->
-<script src="assets-template/plugins/chart.js/Chart.min.js"></script>
-<!-- Sparkline -->
-<script src="assets-template/plugins/sparklines/sparkline.js"></script>
-<!-- JQVMap -->
-<script src="assets-template/plugins/jqvmap/jquery.vmap.min.js"></script>
-<script src="assets-template/plugins/jqvmap/maps/jquery.vmap.usa.js"></script>
-<!-- jQuery Knob Chart -->
-<script src="assets-template/plugins/jquery-knob/jquery.knob.min.js"></script>
-<!-- daterangepicker -->
-<script src="assets-template/plugins/moment/moment.min.js"></script>
-<script src="assets-template/plugins/daterangepicker/daterangepicker.js"></script>
-<!-- Tempusdominus Bootstrap 4 -->
-<script src="assets-template/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
-<!-- Summernote -->
-<script src="assets-template/plugins/summernote/summernote-bs4.min.js"></script>
-<!-- overlayScrollbars -->
-<script src="assets-template/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
-<!-- AdminLTE App -->
-<script src="assets-template/dist/js/adminlte.js"></script>
-<!-- AdminLTE for demo purposes -->
-<script src="assets-template/dist/js/demo.js"></script>
-<!-- AdminLTE dashboard demo (This is only for demo purposes) -->
-<script src="assets-template/dist/js/pages/dashboard.js"></script>
 
-<!-- DataTables  & Plugins -->
+
+<!-- AdminLTE -->
+<script src="assets-template/dist/js/adminlte.js"></script>
+
+
+<!-- DataTables -->
 <script src="assets-template/plugins/datatables/jquery.dataTables.min.js"></script>
+
 <script src="assets-template/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+
 <script src="assets-template/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+
 <script src="assets-template/plugins/datatables-responsive/js/responsive.bootstrap4.min.js"></script>
+
 <script src="assets-template/plugins/datatables-buttons/js/dataTables.buttons.min.js"></script>
+
 <script src="assets-template/plugins/datatables-buttons/js/buttons.bootstrap4.min.js"></script>
+
 <script src="assets-template/plugins/datatables-buttons/js/buttons.html5.min.js"></script>
+
 <script src="assets-template/plugins/datatables-buttons/js/buttons.print.min.js"></script>
+
 <script src="assets-template/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
-<!-- Page specific script -->
+
+
+<!-- CKEditor 4 -->
+<script src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+
+
 <script>
-  $(function() {
-    $('#example2').DataTable();
+    $(function () {
+      $('#example').DataTable();
     });
 </script>
 
+<!-- datatable servers -->
+
+
+<!-- DataTables Initialization -->
+<script>
+
+    $(document).ready(function () {
+
+        // 1. LOGIKA UTUH TABEL BARANG (Pagination dipaksa muncul terus)
+        if ($('#tabel-barang').length) {
+
+            $('#tabel-barang').DataTable({
+
+                responsive: true,
+
+                autoWidth: false,
+                
+                paging: true,
+                
+                "fnDrawCallback": function(oSettings) {
+                    $(oSettings.nTableWrapper).find('.dataTables_paginate').show();
+                }
+
+            });
+
+        }
+
+        // 2. LOGIKA UTUH TABEL AKUN (Pagination dipaksa muncul terus)
+        if ($('#tabel-akun').length) {
+
+            $('#tabel-akun').DataTable({
+
+                responsive: true,
+
+                autoWidth: false,
+                
+                paging: true,
+                
+                "fnDrawCallback": function(oSettings) {
+                    $(oSettings.nTableWrapper).find('.dataTables_paginate').show();
+                }
+
+            });
+
+        }
+
+        // 3. LOGIKA UTUH TABEL PEGAWAI (Tetap sesuai config asli lu)
+        if ($('#tabel-pegawai').length) {
+
+            $('#tabel-pegawai').DataTable({
+
+                responsive: true,
+                autoWidth: false,
+
+                searching: false,
+                paging: false,
+                info: false,
+                lengthChange: false
+
+            });
+
+        }
+
+    });
+</script>
+
+<style>
+
+    .dataTables_wrapper .dataTables_filter {
+        float: right !important;
+        text-align: right !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter label {
+        text-align: right;
+    }
+    
+    /* CSS Tambahan: Memaksa container pagination DataTables Bootstrap 4 agar tidak di-hide sistem */
+    .dataTables_paginate {
+        display: block !important;
+    }
+
+</style>
+
 </body>
+
 </html>

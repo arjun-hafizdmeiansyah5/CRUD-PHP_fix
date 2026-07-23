@@ -1,121 +1,120 @@
 <?php
 session_start();
 
+include 'config/app.php';
+
 if (!isset($_SESSION['login'])) {
-   echo "<script>
-      alert('Anda harus login terlebih dahulu!');
-      document.location.href = 'login.php';
+    echo "<script>
+        alert('Login dulu dong');
+        document.location.href = 'login.php';
     </script>";
     exit;
 }
-// tambah-mahasiswa.php
-$title = 'Tambah Mahasiswa';
 
-include 'config/app.php';
+if ($_SESSION['level'] != 1 && $_SESSION['level'] != 2 && $_SESSION['level'] != 3) {
+    echo "<script>
+        alert('Perhatian anda tidak punya hak akses!');
+        document.location.href = 'index.php';
+    </script>";
+    exit;
+}
+
+$title = "Tambah Mahasiswa";
 include 'layout/header.php';
 
 if (isset($_POST['tambah'])) {
-   if (create_mahasiswa($_POST) > 0) {
-      echo "<script>
-         alert('Data mahasiswa berhasil ditambahkan!');
-         document.location.href = 'mahasiswa.php';
-      </script>";
-   } else {
-      echo "<script>
-         alert('Data mahasiswa gagal ditambahkan!');
-         document.location.href = 'mahasiswa.php';
-      </script>";
-   }
+    if (create_mahasiswa($_POST) > 0) {
+        echo "<script>
+            alert('Data berhasil ditambahkan!');
+            document.location.href = 'mahasiswa.php';
+        </script>";
+    } else {
+        echo "<script>
+            alert('Data gagal ditambahkan!');
+            document.location.href = 'tambah-mahasiswa.php';
+        </script>";
+    }
 }
 ?>
 
-<div class="container mt-5">
-    <h1>Tambah Data Mahasiswa</h1>
-    <hr>
-
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="card-title mb-0">Formulir Mahasiswa Baru</h5>
+<div class="content-wrapper">
+    <div class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1 class="m-0"><i class="fas fa-plus-circle"></i> Tambah Data Mahasiswa</h1>
                 </div>
-                <div class="card-body">
-                    <form action="" method="POST" enctype="multipart/form-data">
-                        
-                        <div class="mb-3">
-                            <label for="nama" class="form-label">Nama Mahasiswa</label>
-                            <input type="text" class="form-control" id="nama" name="nama" placeholder="Nama Lengkap" required>
+            </div>
+        </div>
+    </div>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-primary">
+                <div class="card-header">
+                    <h3 class="card-title">Form Input Mahasiswa</h3>
+                </div>
+
+                <form action="" method="post" enctype="multipart/form-data">
+                    <div class="card-body">
+
+                        <div class="form-group mb-3">
+                            <label for="nama">Nama Mahasiswa</label>
+                            <input type="text" class="form-control" name="nama" id="nama" placeholder="Nama Mahasiswa" required>
                         </div>
 
                         <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="prodi" class="form-label">Prodi</label>
-                                <input type="text" class="form-control" id="prodi" name="prodi" placeholder="Contoh: Teknik Informatika" required>
+                            <div class="form-group mb-3 col-md-6">
+                                <label for="prodi">Program Studi</label>
+                                <select name="prodi" id="prodi" class="form-control" required>
+                                    <option value="">-- Pilih Prodi --</option>
+                                    <option value="Teknik Informatika">Teknik Informatika</option>
+                                    <option value="Teknik Mesin">Teknik Mesin</option>
+                                    <option value="Teknik Listrik">Teknik Listrik</option>
+                                    <option value="Teknik Listrik">Teknik Elektro</option>
+                                </select>
                             </div>
-                            
-                            <div class="col-md-6 mb-3">
-                                <label for="jk" class="form-label">Jenis Kelamin</label>
-                                <select class="form-select" id="jk" name="jk" required>
-                                    <option value="">Pilih Jenis Kelamin</option>
-                                    <option value="Laki Laki">Laki Laki</option>
-                                    <option value="Perempuan">Perempuan</option>
+
+                            <div class="form-group mb-3 col-md-6">
+                                <label for="jk">Jenis Kelamin</label>
+                                <select name="jk" id="jk" class="form-control" required>
+                                    <option value="">-- Jenis Kelamin --</option>
+                                    <option value="laki-laki">Laki-Laki</option>
+                                    <option value="perempuan">Perempuan</option>
                                 </select>
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="telepon" class="form-label">Telepon</label>
-                            <input type="number" class="form-control" id="telepon" name="telepon" placeholder="Telepon..." required>
+                        <div class="form-group mb-3">
+                            <label for="telepon">Telepon</label>
+                            <input type="number" class="form-control" name="telepon" id="telepon" placeholder="Telepon" required>
                         </div>
 
-                       <div class="mb-3">
-                            <label for="alamat" class="form-label">Alamat</label>
-                            <textarea
-                                class="ckeditor"
-                                id="alamat"
-                                name="alamat"
-                                rows="5">
-                            </textarea>
+                        <div class="form-group mb-3">
+                            <label for="alamat">Alamat</label>
+                            <textarea name="alamat" id="alamat" class="form-control" rows="3" placeholder="Masukkan alamat lengkap..." required></textarea>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email</label>
-                            <input type="email" class="form-control" id="email" name="email" placeholder="Email..." required>
+                        <div class="form-group mb-3">
+                            <label for="email">Email</label>
+                            <input type="email" class="form-control" name="email" id="email" placeholder="Email" required>
                         </div>
 
-                        <div class="mb-3">
-                            <label for="foto" class="form-label">Foto</label>
-                            <input type="file" class="form-control" id="foto" name="foto" onchange="previewImg()">
+                        <div class="form-group mb-3">
+                            <label for="foto">Foto <small class="text-muted">(Pilihan / Maks 2MB)</small></label>
+                            <input type="file" class="form-control" name="foto" id="foto" accept="image/*">
                         </div>
 
-                        <div class="d-flex justify-content-between mt-3">
-                            <a href="mahasiswa.php" class="btn btn-secondary">Kembali</a>
-                            <button type="submit" name="tambah" class="btn btn-primary">Simpan Data</button>
-                        </div>
+                    </div>
 
-                    </form>
-                </div>
-
-                <script>
-                    function previewImage() {
-                        const foto = document.querySelector('#foto');
-                        const imgPreview = document.querySelector('.img-preview');
-
-                        // Pastikan ada file yang dipilih sebelum membaca data URL
-                        if (foto.files && foto.files[0]) {
-                            const fileFoto = new FileReader();
-                            fileFoto.readAsDataURL(foto.files[0]);
-
-                            fileFoto.onload = (e) => {
-                                imgPreview.src = e.target.result;
-                                imgPreview.alt = "Pratinjau Foto";
-                            }
-                        }
-                    }
-                </script>
+                    <div class="card-footer d-flex justify-content-end">
+                        <a href="mahasiswa.php" class="btn btn-secondary mr-2"><i class="fas fa-undo"></i> Kembali</a>
+                        <button type="submit" name="tambah" class="btn btn-primary"><i class="fas fa-plus"></i> Tambah</button>
+                    </div>
+                </form>
             </div>
         </div>
-    </div>
+    </section>
 </div>
 
 <?php include 'layout/footer.php'; ?>

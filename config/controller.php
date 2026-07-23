@@ -196,3 +196,4 @@ function delete_akun($id_akun)
     mysqli_query($db, $query);
     return mysqli_affected_rows($db);
 }
+

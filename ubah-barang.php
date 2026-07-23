@@ -10,7 +10,7 @@ if (!isset($_SESSION['login'])) {
     exit;
 }
 
-$title = 'Ubah akun';
+$title = 'Ubah Akun';
 
 // 1. Panggil aplikasi (termasuk database, controller, dan timezone)
 include 'config/app.php';
@@ -38,47 +38,40 @@ if (isset($_POST['ubah'])) {
 }
 ?>
 
-<div class="container mt-5">
-    <h1>Ubah Data Barang</h1>
-    <hr>
+<!-- FIX LAYOUT: Mengembalikan bungkusan content-wrapper manual agar grid AdminLTE terdorong ke kanan secara otomatis -->
+<div class="content-wrapper">
+    <div class="container pt-5">
+        <h1>Ubah Data Barang</h1>
+        <hr>
+        
+        <form action="" method="POST">        
+            <!-- Input Hidden ID Barang untuk Logika Update -->
+            <input type="hidden" name="id_barang" value="<?= $barang['id_barang']; ?>">
 
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card shadow-sm">
-                <div class="card-header bg-success text-white">
-                    <h5 class="card-title mb-0">Formulir Edit Barang</h5>
+            <div class="mb-3">
+                <label for="nama" class="form-label">Nama Barang</label>
+                <input type="text" class="form-control" id="nama" name="nama" value="<?= htmlspecialchars($barang['nama']); ?>" placeholder="Nama Barang" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="jumlah" class="form-label">Jumlah</label>
+                    <input type="number" class="form-control" id="jumlah" name="jumlah" min="1" value="<?= $barang['jumlah']; ?>" placeholder="Jumlah Barang" required>
                 </div>
-                <div class="card-body">
-                    <form action="" method="POST">
-                        
-                        <input type="hidden" name="id_barang" value="<?= $barang['id_barang']; ?>">
-                        
-                        <div class="mb-3">
-                            <label for="nama" class="form-label">Nama Barang</label>
-                            <input type="text" class="form-control" id="nama" name="nama" value="<?= $barang['nama']; ?>" placeholder="Nama Barang" required>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="jumlah" class="form-label">Jumlah</label>
-                                <input type="number" class="form-control" id="jumlah" name="jumlah" min="1" value="<?= $barang['jumlah']; ?>" placeholder="Jumlah Barang" required>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="harga" class="form-label">Harga </label>
-                                <input type="number" class="form-control" id="harga" name="harga" min="0" value="<?= $barang['harga']; ?>" placeholder="Harga Barang" required>
-                            </div>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="index.php" class="btn btn-secondary">Kembali</a>
-                            <button type="submit" name="ubah" class="btn btn-success">Ubah Data</button>
-                        </div>
-
-                    </form>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="harga" class="form-label">Harga</label>
+                    <input type="number" class="form-control" id="harga" name="harga" min="0" value="<?= $barang['harga']; ?>" placeholder="Harga Barang" required>
                 </div>
             </div>
-        </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <a href="index.php" class="btn btn-secondary">Kembali</a>
+                <button type="submit" name="ubah" class="btn btn-primary">Simpan Data</button>
+            </div>
+        </form>
     </div>
 </div>
+<!-- /.content-wrapper -->
 
 <?php include 'layout/footer.php'; ?>

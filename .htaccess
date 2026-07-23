@@ -1,19 +1,27 @@
-# menyembunyikan list file/direktori
-Options -Indexes
+# ======================================================================
+# 🛠️ ATURAN KONFIGURASI LOCALHOST + SUB-FOLDER FIX
+# ======================================================================
 
-# menyembunyikan signature/tanda server
+Options -Indexes
 ServerSignature Off
 
-# memblokir/membuka akses IP address
 Order Allow,Deny
-Allow from 127.0.0.1
 Allow from all
 
-# menghilangkan ekstensi file di url
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    
+    # ⚡ TENTUKAN BASE FOLDER PROJECT LU DI LOCALHOST
+    # Karena project lu ada di folder 'crud_php', set base-nya ke sini cyuk
+    RewriteBase /crud_php/
+    
+    # ⚡ [LANGKAH A]: Paksa URL .php mental ke URL bersih
+    # Contoh: dari localhost/crud_php/login.php otomatis pindah ke localhost/crud_php/login
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /([^\ ]+)\.php\ HTTP/
+    RewriteRule ^([^.]+)\.php$ $1 [R=301,L]
+
+    # ⚡ [LANGKAH B]: Proses internal sistem membaca file .php di balik layar
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME}.php -f
-    RewriteRule ^(.*)$ $1.php
+    RewriteRule ^([^\.]+)$ $1.php [NC,L]
 </IfModule>
-
